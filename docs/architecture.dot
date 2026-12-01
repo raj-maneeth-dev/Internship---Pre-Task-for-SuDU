@@ -1,0 +1,30 @@
+digraph G {
+  rankdir=TB; fontname="Helvetica"; nodesep=0.7; ranksep=0.5; pad=0.3;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, fillcolor="#EEF3FB", color="#3B5B92", penwidth=1.3, margin="0.18,0.10"];
+  edge [fontname="Helvetica", fontsize=10, color="#555555"];
+  START [shape=circle, fillcolor="#DDDDDD", color="#888888", label="START", fontsize=10, width=0.6];
+  END   [shape=doublecircle, fillcolor="#DDDDDD", color="#888888", label="END", fontsize=10, width=0.6];
+  intake    [label="intake\nclassify turn,\nreset per-turn state"];
+  clarify   [label="clarify\nask for a topic", fillcolor="#FFF3DC", color="#B5832A"];
+  planner   [label="planner\nbuild tool-call plan"];
+  researcher[label="researcher\nrun ONE step\n(retry + fallback)", fillcolor="#E6F4EA", color="#2E7D4F"];
+  evaluator [label="evaluator\nenough sources?"];
+  responder [label="responder\ncited answer +\nupdate memory", fillcolor="#F3E8FB", color="#7B4FA3"];
+  tools [shape=component, fillcolor="#FFFFFF", color="#2E7D4F", label="tools\nweb_search (simulated)\nretrieve_documents (local KB)"];
+  store [shape=cylinder, fillcolor="#FFFFFF", color="#7B4FA3", label="checkpointer\n(MemorySaver / SQLite)\nper thread_id"];
+
+  START -> intake;
+  intake -> clarify   [label="empty input", style=dashed];
+  intake -> planner   [label="new topic /\nfollow-up needing research", style=dashed];
+  intake -> responder [label="follow-up answerable\nfrom memory", style=dashed];
+  clarify -> END;
+  planner -> researcher;
+  researcher -> evaluator;
+  evaluator -> researcher [label="steps left /\nplan widened", style=dashed];
+  evaluator -> responder  [label="done", style=dashed];
+  responder -> END;
+  researcher -> tools [dir=both, color="#2E7D4F", label="tool calls"];
+  {rank=same; researcher; tools;}
+  responder -> store [dir=both, color="#7B4FA3", style=dotted, label="state saved after\nevery node"];
+  {rank=same; responder; store;}
+}

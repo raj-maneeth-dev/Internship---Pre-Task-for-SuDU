@@ -1,0 +1,5 @@
+langgraph>=1.0
+langchain-core>=1.0
+langgraph-checkpoint-sqlite>=3.0   # optional: only needed for --db persistence across restarts
+pytest>=8.0                        # optional: only needed to run the tests
+# langchain-anthropic>=1.0         # optional: enables the LLM answer-polish step (needs ANTHROPIC_API_KEY)
